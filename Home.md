@@ -3,13 +3,15 @@
 ## Performance
 
 ### Multithreading 
-
+The server is implemented using the IOCP/Overlapped I/O paradigm. This means that send and receive operations are run asynchronously and multithreading is already established on the kernel side. Additionally 
 
 ### Shared read and write buffers
 
 
-### Nagle's algorithm
-The client and the server can be run with the ```--nodelay``` flag which will deactivate the Nagle's Algorithm on the sockets used for message transportation. This might reduce the latency between calling ```client.sendMessage()``` and the actual time the message is received by the Server but this comes with the drawback that the total throughput (messages per second) might also get reduced because the rate of IP datagrams gets increased leading to a higher interruption and memcpy rate in the Kernel and a less efficient data handling in the userland!
+### Latency - Nagle's algorithm
+Generally the server is optimized for low latency. The client and the server can be run with the ```--nodelay``` flag which will deactivate the Nagle's Algorithm on the sockets used for message transportation. This might reduce the latency between calling ```client.sendMessage()``` and the actual time the message is received by the Server.
+
+Please not that ```--nodelay``` comes with the drawback that the total throughput (messages per second) might also get reduced because the rate of IP datagrams gets increased leading to a higher interruption and memcpy rate in the Kernel and a less efficient data handling on the userland side!
 
 #### Latency test
 The client can run a basic round trip trip measurement by calling ```rtt <message Size>```. Please note that this only works if the server is running without the ```--noecho``` flag!
