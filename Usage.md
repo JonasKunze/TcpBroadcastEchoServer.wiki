@@ -4,9 +4,9 @@ The server has to be called with the port number and a list of other servers it 
 
 If you want to start three servers it might look like following:
 ```
-AsyncIOEchoServer.exe port1 host2:port2+1 host3:port3+1
-AsyncIOEchoServer.exe port2 host2:port1+1 host3:port3+1
-AsyncIOEchoServer.exe port3 host2:port1+1 host3:port2+1
+AsyncIOEchoServer.exe 1000 host2:2001 host3:3001
+AsyncIOEchoServer.exe 2000 host2:1001 host3:3001
+AsyncIOEchoServer.exe 3000 host2:1001 host3:2001
 ```
 
 All other available parameters and descriptions are listed after calling ```AsyncIOEchoServer.exe --help```.
