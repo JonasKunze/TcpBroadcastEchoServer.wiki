@@ -11,7 +11,7 @@ The server is implemented using the **IOCP**/Overlapped I/O paradigm. This means
 The task distribution for those thread pools is done by a single thread ```Server::run()```. This thread only calls ```GetQueuedCompletionStatus``` and enqueues read or write jobs with the ```SocketState``` objects that were bound to the IO completionPort. This is done by pushing to lockless queues implemented by the class ```ThreadSafeProducerConsumerQueue``` that are ```pop```'ed by the threads. 
 
 #### ThreadSafeProducerConsumerQueue
-This class stores a fixed size buffer and two pointers, one for read and one for write operations. As long as only one thread (producer) calls ```push``` and only one thread (consumer) calls ```pop``` this class provides a threadsafe queue without any locking as long as the queue is not empty (```pop``` will sleep) or completely full (```push``` will sleep).
+This class stores a fixed size circular buffer and two pointers, one for read and one for write operations. As long as only one thread (producer) calls ```push``` and only one thread (consumer) calls ```pop``` this class provides a threadsafe queue without any locking as long as the queue is not empty (```pop``` will sleep) or completely full (```push``` will sleep).
 
 To reduce the load a condition variable is used to communicate between ```push``` an ```pop```: If the queue is empty a ```pop``` will wait for the condition variable. The next ```push``` call will notify the condition variable and the pop thread will wake up. Vice versa for the queue being completely full.
 
