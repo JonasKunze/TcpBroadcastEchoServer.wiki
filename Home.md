@@ -3,12 +3,12 @@
 ## Performance
 
 ### Multithreading 
-The server is implemented using the **IOCP**/Overlapped I/O paradigm. This means that send and receive operations are run **asynchronously** and multithreading is already established on the kernel side. Additionally there are two **thread pools**, one for send and one for receive operations handling the shared read and write buffers and calling ```WSASend``` and ```WSARecv````. The size of these thread pools can be adjusted with following program parameters:
+The server is implemented using the **IOCP**/Overlapped I/O paradigm. This means that send and receive operations are run **asynchronously** and multithreading is already established on the kernel side. Additionally there are two **thread pools**, one for send and one for receive operations handling the shared read and write buffers and calling ```WSASend``` and ```WSARecv```. The size of these thread pools can be adjusted with following program parameters:
 
  * --sendThreads=NS
  * --receiveThreads=NR
 
-The task distribution for those thread pools is done by a single thread ```Server::run()```. This thread only calls ```GetQueuedCompletionStatus``` and enqueues read or write jobs with the ```SocketState``` objects that were bound to the IO completionPort. This is done using a lockless queue implemented by the class ```ThreadSafeProducerConsumerQueue```. 
+The task distribution for those thread pools is done by a single thread ```Server::run()```. This thread only calls ```GetQueuedCompletionStatus``` and enqueues read or write jobs with the ```SocketState``` objects that were bound to the IO completionPort. This is done by pushing to lockless queues implemented by the class ```ThreadSafeProducerConsumerQueue``` that are ```pop```'ed by the threads. 
 
 #### ThreadSafeProducerConsumerQueue
 This class stores a fixed size buffer and two pointers, one for read and one for write operations. As long as only one thread (producer) calls ```push``` and only one thread (consumer) calls ```pop``` this class provides a threadsafe queue without any locking as long as the queue is not empty (```pop``` will sleep) or completely full (```push``` will sleep).
