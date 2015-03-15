@@ -3,10 +3,17 @@
 ## Performance
 
 ### Multithreading 
-The server is implemented using the **IOCP**/Overlapped I/O paradigm. This means that send and receive operations are run **asynchronously **and multithreading is already established on the kernel side. Additionally there are two **thread pools**, one for send and one for receive operations handling the shared read and write buffers and calling ```WSASend``` and ```WSARecv````. The size of these thread pools can be adjusted with following program parameters:
+The server is implemented using the **IOCP**/Overlapped I/O paradigm. This means that send and receive operations are run **asynchronously** and multithreading is already established on the kernel side. Additionally there are two **thread pools**, one for send and one for receive operations handling the shared read and write buffers and calling ```WSASend``` and ```WSARecv````. The size of these thread pools can be adjusted with following program parameters:
 
  * --sendThreads=NS
  * --receiveThreads=NR
+
+The task distribution for those thread pools is done by a single thread ```Server::run()```. This thread only calls ```GetQueuedCompletionStatus``` and enqueues read or write jobs with the ```SocketState``` objects that were bound to the IO completionPort. This is done using a lockless queue implemented by the class ```ThreadSafeProducerConsumerQueue```. 
+
+#### ThreadSafeProducerConsumerQueue
+This class stores a fixed size buffer and two pointers, one for read and one for write operations. As long as only one thread (producer) calls ```push``` and only one thread (consumer) calls ```pop``` this class provides a threadsafe queue without any locking as long as the queue is not empty (```pop``` will sleep) or completely full (```push``` will sleep).
+
+To reduce the load a condition variable is used to communicate between ```push``` an ```pop```: If the queue is empty a ```pop``` will wait for the condition variable. The next ```push``` call will notify the condition variable and the pop thread will wake up. Vice versa for the queue being completely full.
 
 ### Shared read and write buffers
 The class ```SocketState``` implements a **lockless** buffer that can be used by two threads concurrently: One producer (receive operations) and one consumer (send operations) thread. 
